@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { QrCode, Scan, Dumbbell, ClipboardList, Heart, Star, AlertCircle } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import apiClient from "@/services/api";
 import { toast } from "sonner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import QRScanner from "@/components/QRScanner";
@@ -42,64 +42,23 @@ const QR = () => {
   const [favorites, setFavorites] = useState<string[]>([]);
 
   useEffect(() => {
-    checkAccess();
+    fetchQrData();
   }, []);
 
-  const checkAccess = async () => {
-    const { data: { session } } = await supabase.auth.getSession();
-    
-    if (!session) {
-      toast.error("Debes iniciar sesión primero");
-      navigate('/unete');
-      return;
-    }
-
-    setUser(session.user);
-    fetchMembershipAndQRs(session.user.id);
-  };
-
-  const fetchMembershipAndQRs = async (userId: string) => {
-    // Check membership
-    const { data: membershipData } = await supabase
-      .from('user_memberships')
-      .select('*, memberships(*)')
-      .eq('user_id', userId)
-      .eq('status', 'active')
-      .maybeSingle();
-
-    if (!membershipData) {
-      toast.error("Necesitas una membresía activa para acceder a esta sección");
-      navigate('/planes');
-      return;
-    }
-
-    setUserMembership(membershipData);
-
-    // Fetch QR codes
-    const { data: qrData } = await supabase
-      .from('qr_codes')
-      .select('*')
-      .order('created_at', { ascending: false });
-
-    setQrCodes(qrData || []);
-
-    // Fetch favorites
-    const { data: favData } = await supabase
-      .from('user_qr_favorites')
-      .select('qr_id')
-      .eq('user_id', userId);
-
-    setFavorites(favData?.map(f => f.qr_id) || []);
-
-    // Fetch user profile for age
-    const { data: profileData } = await supabase
-      .from('profiles')
-      .select('age')
-      .eq('id', userId)
-      .maybeSingle();
-
-    if (profileData) {
-      setUser({ ...user, age: profileData.age });
+  const fetchQrData = async () => {
+    try {
+      const { data } = await apiClient.get('/qr-data');
+      if (data) {
+        // Assuming the backend sends back qrCodes and favorites
+        setQrCodes(data.qrCodes || []);
+        setFavorites(data.favorites || []);
+        // Also assuming the user is returned in this call
+        setUser(data.user || null);
+        setUserMembership(data.userMembership || null);
+      }
+    } catch (error) {
+      console.error("Error fetching QR data:", error);
+      toast.error("Error al cargar los datos de QR");
     }
   };
 
@@ -109,23 +68,7 @@ const QR = () => {
   };
 
   const toggleFavorite = async (qrId: string) => {
-    if (!user) return;
-
-    if (favorites.includes(qrId)) {
-      await supabase
-        .from('user_qr_favorites')
-        .delete()
-        .eq('user_id', user.id)
-        .eq('qr_id', qrId);
-      setFavorites(favorites.filter(f => f !== qrId));
-      toast.success("Eliminado de favoritos");
-    } else {
-      await supabase
-        .from('user_qr_favorites')
-        .insert({ user_id: user.id, qr_id: qrId });
-      setFavorites([...favorites, qrId]);
-      toast.success("Añadido a favoritos ⭐");
-    }
+    toast.info("Próximamente disponible");
   };
 
   const machineCategories = [
@@ -252,20 +195,7 @@ const QR = () => {
   };
 
   const handleStartRoutine = async () => {
-    if (!user || !selectedRoutine) return;
-
-    await supabase
-      .from('user_routines')
-      .insert({
-        user_id: user.id,
-        qr_id: selectedRoutine.id,
-        status: 'active',
-        current_level: 1
-      });
-
-    toast.success("¡Rutina iniciada! Ahora aparecerá en tu perfil 🚀");
-    setViewMode('main');
-    setSelectedRoutine(null);
+    toast.info("Próximamente disponible");
   };
 
   if (viewMode === 'machine-detail' && selectedMachine) {

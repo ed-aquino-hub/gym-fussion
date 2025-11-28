@@ -1,6 +1,130 @@
-model User {
-  id        Int      @id @default(autoincrement())
-  name      String
-  email     String   @unique
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model usuario {
+  id                  Int        @id @default(autoincrement())
+  nombre_completo     String?    @db.VarChar(200)
+  dni                 String?    @db.VarChar(20)
+  email               String     @unique @db.VarChar(100)
+  password            String     @db.VarChar(255)
+  telefono            String?    @db.VarChar(20)
+  edad                Int?
+  condiciones_medicas String?    @db.Text
+  rol                 RolUsuario @default(Cliente)
+  puntos              Int        @default(0)
+  nivel               Int        @default(1)
+  foto_perfil_url     String?    @db.VarChar(255)
+  
+  // Timestamps
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relaciones - todos en minúscula
+  asistencias           asistencia[]
+  membresias            usuario_membresia[]
+  ejercicios_completados ejercicio_usuario[]
+  premios_reclamados    premio_reclamado[]
+}
+
+enum RolUsuario {
+  Cliente
+  Administrador
+}
+
+model membresia {
+  id            Int                @id @default(autoincrement())
+  nombre        String
+  descripcion   String?
+  precio_mensual Decimal
+  caracteristicas Json
+  usuarios      usuario_membresia[]
+
+  createdAt DateTime @default(now())
+}
+
+model usuario_membresia {
+  id           Int       @id @default(autoincrement())
+  usuario      usuario   @relation(fields: [usuarioId], references: [id])
+  usuarioId    Int
+  membresia    membresia @relation(fields: [membresiaId], references: [id])
+  membresiaId  Int
+  fecha_inicio DateTime
+  fecha_fin    DateTime
+  estado       String // Activa, Inactiva, Cancelada
+
+  createdAt DateTime @default(now())
+}
+
+model categoria {
+  id         Int         @id @default(autoincrement())
+  nombre     String      @unique
+  ejercicios ejercicio[]
+
+  createdAt DateTime @default(now())
+}
+
+model ejercicio {
+  id               Int                @id @default(autoincrement())
+  nombre           String
+  descripcion      String
+  video_url        String?
+  puntos           Int
+  dificultad       String // Facil, Medio, Dificil
+  categoria        categoria          @relation(fields: [categoriaId], references: [id])
+  categoriaId      Int
+  instructor       String?
+  horario          String?
+  capacidad_maxima Int?
+  cupos_actuales   Int?
+  url_imagen       String?
+  usuarios_que_completaron ejercicio_usuario[]
+  qr_code          String?            @unique
+
+  createdAt DateTime @default(now())
+}
+
+model ejercicio_usuario {
+  id          Int       @id @default(autoincrement())
+  usuario     usuario   @relation(fields: [usuarioId], references: [id])
+  usuarioId   Int
+  ejercicio   ejercicio @relation(fields: [ejercicioId], references: [id])
+  ejercicioId Int
+  fecha_completado DateTime @default(now())
+}
+
+model premio {
+  id               Int               @id @default(autoincrement())
+  nombre           String
+  descripcion      String?
+  puntos_necesarios Int
+  stock            Int
+  imagen_url       String?
+  reclamado_por    premio_reclamado[]
+
+  createdAt DateTime @default(now())
+}
+
+model premio_reclamado {
+  id        Int      @id @default(autoincrement())
+  usuario   usuario  @relation(fields: [usuarioId], references: [id])
+  usuarioId Int
+  premio    premio   @relation(fields: [premioId], references: [id])
+  premioId  Int
+  fecha_reclamo DateTime @default(now())
+}
+
+model asistencia {
+  id        Int      @id @default(autoincrement())
+  usuario   usuario  @relation(fields: [usuarioId], references: [id])
+  usuarioId Int
+  fecha     DateTime @default(now())
 }

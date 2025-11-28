@@ -4,30 +4,12 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { MapPin, Calendar, Gift } from "lucide-react";
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import apiClient from "@/services/api";
 import { useNavigate } from "react-router-dom";
 
 const Ofertas = () => {
   const navigate = useNavigate();
-  const [locations, setLocations] = useState<any[]>([]);
-  const [promotions, setPromotions] = useState<any[]>([]);
 
-  useEffect(() => {
-    fetchOffersData();
-  }, []);
-
-  const fetchOffersData = async () => {
-    const { data: locData } = await supabase
-      .from('gym_locations')
-      .select('*');
-    
-    const { data: promoData } = await supabase
-      .from('promotions')
-      .select('*, gym_locations(*)');
-    
-    if (locData) setLocations(locData);
-    if (promoData) setPromotions(promoData);
-  };
 
   return (
     <div className="min-h-screen bg-background">

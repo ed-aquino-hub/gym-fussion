@@ -82,10 +82,6 @@ Todas las rutas protegidas requieren token.
 
 Servicios externos
 
-Cloudinary para manejo de imágenes:
-
-Configurado en src/config/cloudinary.config.ts.
-
 Estructura de módulos (back-fussion)
 
 Ubicados en src/modules.
@@ -211,8 +207,6 @@ Acceder a sistema web y app móvil.
 Escanear el QR del cliente para registrar asistencia.
 
 Verificar si un cliente tiene premios pendientes.
-
-Administrar ejercicios (videos, puntos).
 
 Gestionar clientes, membresías y premios.
 
@@ -346,7 +340,7 @@ model Producto {
   nombre            String    @db.VarChar(200)
   descripcion       String?   @db.Text
   precio            Decimal   @db.Decimal(10, 2)
-  fecha_vencimiento DateTime?
+
 
   // relaciones y auditoría
 }

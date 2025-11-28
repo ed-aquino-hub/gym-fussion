@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Check, Crown, Star, Zap, Lock } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import apiClient from "@/services/api";
 import { toast } from "sonner";
 import boxingClass from "@/assets/boxing-class.jpg";
 import danceClass from "@/assets/dance-class.jpg";
@@ -13,40 +13,21 @@ import meditationClass from "@/assets/meditation-class.jpg";
 
 const Planes = () => {
   const navigate = useNavigate();
-  const [user, setUser] = useState<any>(null);
-  const [userMembership, setUserMembership] = useState<any>(null);
   const [groupClasses, setGroupClasses] = useState<any[]>([]);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setUser(session?.user ?? null);
-      if (session?.user) {
-        fetchUserMembership(session.user.id);
-      }
-    });
-
     fetchGroupClasses();
   }, []);
 
-  const fetchUserMembership = async (userId: string) => {
-    const { data } = await supabase
-      .from('user_memberships')
-      .select('*, memberships(*)')
-      .eq('user_id', userId)
-      .eq('status', 'active')
-      .maybeSingle();
-    
-    setUserMembership(data);
-  };
-
   const fetchGroupClasses = async () => {
-    const { data } = await supabase
-      .from('group_classes')
-      .select('*')
-      .order('created_at', { ascending: true });
-    
-    if (data) {
-      setGroupClasses(data);
+    try {
+      const { data } = await apiClient.get('/ejercicios');
+      if (data) {
+        setGroupClasses(data);
+      }
+    } catch (error) {
+      console.error("Error fetching group classes:", error);
+      toast.error("Error al cargar las clases grupales");
     }
   };
 
@@ -101,16 +82,10 @@ const Planes = () => {
   ];
 
   const handleSubscribe = (planType: string) => {
-    if (!user) {
-      toast.error("Debes iniciar sesión primero");
-      navigate("/unete");
-      return;
-    }
-    toast.info("Redirigiendo a página de pago...");
-    // Aquí iría la integración de pago
+    toast.info("Próximamente disponible");
   };
 
-  const canAccessClasses = userMembership?.memberships?.type === 'premium' || userMembership?.memberships?.type === 'vip';
+  const canAccessClasses = false;
 
   const classImages: { [key: string]: string } = {
     'boxeo': boxingClass,

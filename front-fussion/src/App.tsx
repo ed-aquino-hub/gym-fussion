@@ -11,6 +11,7 @@ import Unete from "./pages/Unete";
 import Perfil from "./pages/Perfil";
 import QR from "./pages/QR";
 import NotFound from "./pages/NotFound";
+import Dashboard from "./pages/Dashboard";
 
 const queryClient = new QueryClient();
 
@@ -27,6 +28,7 @@ const App = () => (
           <Route path="/nosotros" element={<Nosotros />} />
           <Route path="/unete" element={<Unete />} />
           <Route path="/perfil" element={<Perfil />} />
+          <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/qr" element={<QR />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
